@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "gemini-vision",
+  "version": "0.1.0",
+  "description": "Gives Devin image understanding through Gemini: an analyze_image MCP tool plus guidance so Devin calls it whenever it needs to see an image.",
+  "author": { "name": "yovan" },
+  "keywords": ["vision", "images", "gemini", "mcp", "accessibility"]
+}

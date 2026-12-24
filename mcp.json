@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "gemini-vision": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "--script",
+        "${PLUGIN_ROOT}/server/server.py"
+      ],
+      "env": {
+        "GEMINI_MODEL": "gemini-2.5-flash"
+      }
+    }
+  }
+}
