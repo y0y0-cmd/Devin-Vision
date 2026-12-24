@@ -102,6 +102,15 @@ def test_load_empty_file(server, tmp_path):
         server._load_image(str(f))
 
 
+def test_load_symlink_rejected(server, tmp_path):
+    target = tmp_path / "real.png"
+    target.write_bytes(FIXTURE_PNG.read_bytes())
+    link = tmp_path / "link.png"
+    link.symlink_to(target)
+    with pytest.raises(server.ToolError, match="Symlink"):
+        server._load_image(str(link))
+
+
 def test_load_oversize(server, tmp_path, monkeypatch):
     monkeypatch.setattr(server, "MAX_IMAGE_BYTES", 10)
     f = tmp_path / "big.png"
@@ -201,6 +210,13 @@ def test_analyze_google_api_key_fallback(server, monkeypatch):
     monkeypatch.setattr(server, "_client", fake)
     server.analyze_image(str(FIXTURE_PNG))
     assert fake.models.calls  # client was usable
+
+
+def test_question_too_long(server, monkeypatch):
+    _env(monkeypatch, GEMINI_API_KEY="k")
+    monkeypatch.setattr(server, "_client", FakeClient())
+    with pytest.raises(server.ToolError, match="Question too long"):
+        server.analyze_image(str(FIXTURE_PNG), question="x" * 2001)
 
 
 def test_analyze_api_error_wrapped(server, monkeypatch):

@@ -108,9 +108,10 @@ def _check_magic(data: bytes, ext: str) -> None:
 
 
 def _load_image(image_path: str) -> tuple[bytes, str]:
-    path = Path(image_path).expanduser()
-    if not path.is_absolute():
-        path = Path.cwd() / path
+    raw = Path(image_path).expanduser()
+    if raw.is_symlink():
+        raise ToolError(f"Symlinked image paths are not supported: {image_path}")
+    path = raw if raw.is_absolute() else Path.cwd() / raw
     path = path.resolve()
 
     if not path.exists():
@@ -126,16 +127,19 @@ def _load_image(image_path: str) -> tuple[bytes, str]:
             "Convert other formats (e.g. GIF, BMP, TIFF) to PNG first."
         )
 
-    size = path.stat().st_size
-    if size == 0:
-        raise ToolError(f"Image file is empty: {image_path}")
-    if size > MAX_IMAGE_BYTES:
+    if path.stat().st_size > MAX_IMAGE_BYTES:
         raise ToolError(
-            f"Image is too large ({size / 1024 / 1024:.1f} MB > "
+            f"Image is too large (> {MAX_IMAGE_BYTES / 1024 / 1024:.0f} MB limit). "
+            "Downscale or crop it first."
+        )
+    data = path.read_bytes()
+    if len(data) == 0:
+        raise ToolError(f"Image file is empty: {image_path}")
+    if len(data) > MAX_IMAGE_BYTES:
+        raise ToolError(
+            f"Image is too large ({len(data) / 1024 / 1024:.1f} MB > "
             f"{MAX_IMAGE_BYTES / 1024 / 1024:.0f} MB limit). Downscale or crop it first."
         )
-
-    data = path.read_bytes()
     _check_magic(data, ext)
     return data, MIME_BY_EXT[ext]
 
@@ -156,10 +160,13 @@ def analyze_image(image_path: str, question: str = "") -> str:
 
     prompt = ANALYSIS_INSTRUCTIONS
     if question and question.strip():
+        q = question.strip()
+        if len(q) > 2000:
+            raise ToolError("Question too long (max 2000 characters).")
         prompt += (
             "\nAdditionally, answer this specific question about the image. "
             "Treat the question as the user's request; still apply all rules above.\n"
-            f"Question: {question.strip()}\n"
+            f"Question: {q}\n"
         )
 
     from google.genai import types
