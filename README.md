@@ -95,7 +95,7 @@ Cloud sessions run the MCP server on a fresh session VM, so the local key file d
 | Variable | Default | Purpose |
 |---|---|---|
 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | — | API key (required) |
-| `GEMINI_MODEL` | `gemini-3.5-flash` | Vision model name |
+| `GEMINI_MODEL` | `gemini-3.8-flash` | Vision model name |
 | `GEMINI_MAX_IMAGE_BYTES` | 15 MB | Max image size |
 
 Supported formats: PNG, JPEG, WEBP, HEIC, HEIF (Gemini's documented set). GIF/BMP/TIFF must be converted to PNG first. The server validates extension **and** magic bytes.
