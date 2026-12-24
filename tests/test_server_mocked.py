@@ -57,7 +57,7 @@ class FakeClient:
 
 
 def _env(monkeypatch, **kw):
-    for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "GEMINI_MAX_IMAGE_BYTES"):
+    for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "GEMINI_MAX_IMAGE_BYTES", "GEMINI_VISION_KEY_FILE"):
         monkeypatch.delenv(k, raising=False)
     for k, v in kw.items():
         monkeypatch.setenv(k, v)
@@ -139,8 +139,58 @@ def test_analyze_default_model_and_no_question(server, monkeypatch):
     assert "Question:" not in prompt
 
 
-def test_analyze_missing_key(server, monkeypatch):
+def test_analyze_missing_key(server, monkeypatch, tmp_path):
     _env(monkeypatch)
+    monkeypatch.setattr(server, "DEFAULT_KEY_FILE", tmp_path / "no-key")
+    with pytest.raises(server.ToolError, match="API key"):
+        server.analyze_image(str(FIXTURE_PNG))
+
+
+def test_key_file_fallback(server, monkeypatch, tmp_path):
+    _env(monkeypatch)
+    key_file = tmp_path / "api-key"
+    key_file.write_text("  file-key-789\n")
+    monkeypatch.setenv("GEMINI_VISION_KEY_FILE", str(key_file))
+    fake = FakeClient()
+    monkeypatch.setattr(server, "_client", fake)
+    server.analyze_image(str(FIXTURE_PNG))
+    assert fake.models.calls  # file key was accepted
+
+
+def test_env_key_beats_key_file(server, monkeypatch, tmp_path):
+    _env(monkeypatch, GEMINI_API_KEY="env-wins")
+    key_file = tmp_path / "api-key"
+    key_file.write_text("file-loses")
+    monkeypatch.setenv("GEMINI_VISION_KEY_FILE", str(key_file))
+    created = {}
+
+    class SpyClient:
+        def __init__(self, *, api_key):
+            created["api_key"] = api_key
+            self.models = FakeModels()
+
+    fake_genai = pytypes.ModuleType("google.genai")
+    fake_genai.Client = SpyClient
+    fake_genai.types = pytypes.SimpleNamespace(
+        Part=pytypes.SimpleNamespace(
+            from_bytes=staticmethod(lambda *, data, mime_type: {"bytes": data, "mime_type": mime_type})
+        )
+    )
+    google_pkg = pytypes.ModuleType("google")
+    google_pkg.genai = fake_genai
+    monkeypatch.setitem(sys.modules, "google", google_pkg)
+    monkeypatch.setitem(sys.modules, "google.genai", fake_genai)
+
+    server._client = None
+    server.analyze_image(str(FIXTURE_PNG))
+    assert created["api_key"] == "env-wins"
+
+
+def test_empty_key_file_treated_as_missing(server, monkeypatch, tmp_path):
+    _env(monkeypatch)
+    key_file = tmp_path / "api-key"
+    key_file.write_text("   \n")
+    monkeypatch.setenv("GEMINI_VISION_KEY_FILE", str(key_file))
     with pytest.raises(server.ToolError, match="API key"):
         server.analyze_image(str(FIXTURE_PNG))
 

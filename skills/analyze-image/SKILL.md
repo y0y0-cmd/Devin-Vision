@@ -12,5 +12,5 @@ Analyze the image at the given path using the `analyze_image` MCP tool.
 
 Notes:
 - The image is sent to Google's Gemini API; quota or charges may apply.
-- If the tool reports a missing API key, tell the user to set `GEMINI_API_KEY` (see the plugin README for per-surface setup).
+- If the tool reports a missing API key, tell the user to configure it once per device via `~/.config/devin/gemini-vision/api-key` (or `GEMINI_API_KEY` env var; see the plugin README for per-surface setup including cloud).
 - If the tool reports the file is unreadable or too large, relay the error and ask for a different file.

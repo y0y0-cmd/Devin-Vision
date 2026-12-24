@@ -50,17 +50,39 @@ Requirements:
 mcp = FastMCP("gemini-vision")
 _client = None
 
+# Resolution order for the API key:
+#   1. GEMINI_API_KEY / GOOGLE_API_KEY environment variables
+#   2. Key file: $GEMINI_VISION_KEY_FILE, else ~/.config/devin/gemini-vision/api-key
+# The key is never stored in the plugin, its synced files, or logs.
+DEFAULT_KEY_FILE = Path.home() / ".config" / "devin" / "gemini-vision" / "api-key"
+
+
+def _read_key_file() -> str | None:
+    key_file = Path(os.environ.get("GEMINI_VISION_KEY_FILE", DEFAULT_KEY_FILE)).expanduser()
+    try:
+        if not key_file.is_file():
+            return None
+        key = key_file.read_text(encoding="utf-8").strip()
+        return key or None
+    except OSError:
+        return None
+
 
 def _get_client():
     """Lazy-init the Gemini client so the server starts without a key."""
     global _client
     if _client is None:
-        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        api_key = (
+            os.environ.get("GEMINI_API_KEY")
+            or os.environ.get("GOOGLE_API_KEY")
+            or _read_key_file()
+        )
         if not api_key:
             raise ToolError(
                 "No Gemini API key configured. Set GEMINI_API_KEY (or GOOGLE_API_KEY) "
-                "in the environment where the MCP server runs. See the plugin README "
-                "for per-surface setup."
+                "in the environment where the MCP server runs, or store the key in "
+                "~/.config/devin/gemini-vision/api-key (chmod 600). "
+                "See the plugin README for per-surface setup."
             )
         from google import genai
 
