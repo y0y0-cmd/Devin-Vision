@@ -195,6 +195,19 @@ def test_env_key_beats_key_file(server, monkeypatch, tmp_path):
     assert created["api_key"] == "env-wins"
 
 
+def test_key_file_symlink_resolved(server, monkeypatch, tmp_path):
+    _env(monkeypatch)
+    real = tmp_path / "real-key"
+    real.write_text("symlink-key-1")
+    link = tmp_path / "api-key"
+    link.symlink_to(real)
+    monkeypatch.setenv("DEVIN_VISION_KEY_FILE", str(link))
+    fake = FakeClient()
+    monkeypatch.setattr(server, "_client", fake)
+    server.analyze_image(str(FIXTURE_PNG))
+    assert fake.models.calls
+
+
 def test_empty_key_file_treated_as_missing(server, monkeypatch, tmp_path):
     _env(monkeypatch)
     key_file = tmp_path / "api-key"

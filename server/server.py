@@ -58,7 +58,9 @@ DEFAULT_KEY_FILE = Path.home() / ".config" / "devin" / "devin-vision" / "api-key
 
 
 def _read_key_file() -> str | None:
-    key_file = Path(os.environ.get("DEVIN_VISION_KEY_FILE", DEFAULT_KEY_FILE)).expanduser()
+    key_file = Path(
+        os.environ.get("DEVIN_VISION_KEY_FILE", DEFAULT_KEY_FILE)
+    ).expanduser().resolve()
     try:
         if not key_file.is_file():
             return None
