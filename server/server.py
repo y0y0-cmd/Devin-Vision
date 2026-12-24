@@ -33,7 +33,7 @@ MIME_BY_EXT = {
     ".heif": "image/heif",
 }
 MAX_IMAGE_BYTES = int(os.environ.get("GEMINI_MAX_IMAGE_BYTES", 15 * 1024 * 1024))
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash"
 
 ANALYSIS_INSTRUCTIONS = """You are an expert image analyst. Analyze the provided image in extreme detail and return your findings as structured plain text.
 
