@@ -1,4 +1,4 @@
-"""Mocked tests for the gemini-vision MCP server. No API calls, no network."""
+"""Mocked tests for the devin-vision MCP server. No API calls, no network."""
 
 import importlib.util
 import os
@@ -57,7 +57,7 @@ class FakeClient:
 
 
 def _env(monkeypatch, **kw):
-    for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "GEMINI_MAX_IMAGE_BYTES", "GEMINI_VISION_KEY_FILE"):
+    for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "GEMINI_MAX_IMAGE_BYTES", "DEVIN_VISION_KEY_FILE"):
         monkeypatch.delenv(k, raising=False)
     for k, v in kw.items():
         monkeypatch.setenv(k, v)
@@ -159,7 +159,7 @@ def test_key_file_fallback(server, monkeypatch, tmp_path):
     _env(monkeypatch)
     key_file = tmp_path / "api-key"
     key_file.write_text("  file-key-789\n")
-    monkeypatch.setenv("GEMINI_VISION_KEY_FILE", str(key_file))
+    monkeypatch.setenv("DEVIN_VISION_KEY_FILE", str(key_file))
     fake = FakeClient()
     monkeypatch.setattr(server, "_client", fake)
     server.analyze_image(str(FIXTURE_PNG))
@@ -170,7 +170,7 @@ def test_env_key_beats_key_file(server, monkeypatch, tmp_path):
     _env(monkeypatch, GEMINI_API_KEY="env-wins")
     key_file = tmp_path / "api-key"
     key_file.write_text("file-loses")
-    monkeypatch.setenv("GEMINI_VISION_KEY_FILE", str(key_file))
+    monkeypatch.setenv("DEVIN_VISION_KEY_FILE", str(key_file))
     created = {}
 
     class SpyClient:
@@ -199,7 +199,7 @@ def test_empty_key_file_treated_as_missing(server, monkeypatch, tmp_path):
     _env(monkeypatch)
     key_file = tmp_path / "api-key"
     key_file.write_text("   \n")
-    monkeypatch.setenv("GEMINI_VISION_KEY_FILE", str(key_file))
+    monkeypatch.setenv("DEVIN_VISION_KEY_FILE", str(key_file))
     with pytest.raises(server.ToolError, match="API key"):
         server.analyze_image(str(FIXTURE_PNG))
 

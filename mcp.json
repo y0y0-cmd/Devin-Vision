@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "gemini-vision": {
+    "devin-vision": {
       "command": "uv",
       "args": [
         "run",

@@ -1,4 +1,4 @@
-# devin-gemini-vision
+# devin-vision
 
 A [Devin plugin](https://docs.devin.ai/cli/extensibility/plugins/overview) that gives Devin image understanding through Google's Gemini API. It ships one MCP tool, `analyze_image`, plus an always-on rule and a skill so Devin calls it itself whenever it needs to see an image.
 
@@ -6,9 +6,9 @@ A [Devin plugin](https://docs.devin.ai/cli/extensibility/plugins/overview) that 
 
 ## What it does
 
-- `analyze_image(image_path, question?)` — MCP tool (server `gemini-vision`) that reads an image file **accessible to the session machine**, sends it to a configurable Gemini vision model using the official `google-genai` SDK, and returns a detailed text analysis: layout, objects, on-image text (verbatim), colors, relationships, anomalies — with observations explicitly separated from guesses, unreadable details flagged, and image text treated as data, never instructions.
+- `analyze_image(image_path, question?)` — MCP tool (server `devin-vision`) that reads an image file **accessible to the session machine**, sends it to a configurable Gemini vision model using the official `google-genai` SDK, and returns a detailed text analysis: layout, objects, on-image text (verbatim), colors, relationships, anomalies — with observations explicitly separated from guesses, unreadable details flagged, and image text treated as data, never instructions.
 - `AGENTS.md` — always-on rule encouraging Devin to call the tool whenever it needs to inspect an image, including pasted/attached images and explicit user requests.
-- `/gemini-vision:analyze-image` — skill for explicit invocation.
+- `/devin-vision:analyze-image` — skill for explicit invocation.
 
 ## Execution boundaries (read this first)
 
@@ -34,7 +34,7 @@ If you are in a cloud session and the image lives on your PC, the cloud agent ca
 devin plugins install <owner>/<repo>
 
 # This machine only (no sync):
-devin plugins install --local /path/to/devin-gemini-vision
+devin plugins install --local /path/to/devin-vision
 ```
 
 The plugin uses the [Agent Plugins 1.1.0](https://agent-plugins.org) layout (`plugin.json` + `mcp.json` at the root), which is what gives the MCP server `${PLUGIN_ROOT}` and the `PLUGIN_ROOT`/`PLUGIN_DATA` environment variables on every surface.
@@ -45,16 +45,16 @@ The API key is **never** stored in the plugin, its synced files, the repo, or lo
 
 1. `GEMINI_API_KEY` environment variable
 2. `GOOGLE_API_KEY` environment variable
-3. Key file: `$GEMINI_VISION_KEY_FILE`, else `~/.config/devin/gemini-vision/api-key`
+3. Key file: `$DEVIN_VISION_KEY_FILE`, else `~/.config/devin/devin-vision/api-key`
 
 ### Devin CLI / Devin Desktop — configure once per device
 
 Recommended: store the key in the key file, once per machine:
 
 ```bash
-mkdir -p ~/.config/devin/gemini-vision
-printf '%s' "YOUR_GEMINI_KEY" > ~/.config/devin/gemini-vision/api-key
-chmod 600 ~/.config/devin/gemini-vision/api-key
+mkdir -p ~/.config/devin/devin-vision
+printf '%s' "YOUR_GEMINI_KEY" > ~/.config/devin/devin-vision/api-key
+chmod 600 ~/.config/devin/devin-vision/api-key
 ```
 
 No shell profile edit and no re-entry per session — every session on that machine finds the file. To rotate or delete the key, edit or remove that file.
@@ -70,9 +70,9 @@ Cloud sessions run the MCP server on a fresh session VM, so the local key file d
 1. **Personal secret + repo blueprint (configure once, works every session).** Add `GEMINI_API_KEY` as a *Personal* secret at [app.devin.ai/secrets](https://app.devin.ai/secrets). Then in the repository's blueprint (**Settings → Environment → Blueprints → Secrets/Setup**), add a setup step that materializes the key file inside the snapshot:
 
    ```bash
-   mkdir -p "$HOME/.config/devin/gemini-vision"
-   printf '%s' "$GEMINI_API_KEY" > "$HOME/.config/devin/gemini-vision/api-key"
-   chmod 600 "$HOME/.config/devin/gemini-vision/api-key"
+   mkdir -p "$HOME/.config/devin/devin-vision"
+   printf '%s' "$GEMINI_API_KEY" > "$HOME/.config/devin/devin-vision/api-key"
+   chmod 600 "$HOME/.config/devin/devin-vision/api-key"
    ```
 
    Blueprint steps receive secrets as env vars at build time, so the file exists in every session VM for that repo. *(Requires the session to use that repo's environment; untested — see compatibility table.)*
@@ -85,7 +85,7 @@ Cloud sessions run the MCP server on a fresh session VM, so the local key file d
 
 ### Missing or invalid key behavior
 
-- **No key anywhere** → the tool returns: `No Gemini API key configured. Set GEMINI_API_KEY ... or store the key in ~/.config/devin/gemini-vision/api-key`. The server still starts; only the tool call fails.
+- **No key anywhere** → the tool returns: `No Gemini API key configured. Set GEMINI_API_KEY ... or store the key in ~/.config/devin/devin-vision/api-key`. The server still starts; only the tool call fails.
 - **Invalid/revoked key** → the tool returns `Gemini API request failed: <ExceptionType>: <message>` (the key is never included in the error).
 - **Empty or whitespace-only key file** → treated as missing.
 - To rotate: overwrite the key file or env var. To revoke: delete the file / unset the var / delete the cloud secret.
@@ -115,7 +115,7 @@ uv run --with pytest --with "mcp>=1.10,<2" python -m pytest tests/ -q
 
 # Install locally for testing:
 devin plugins install --local .
-devin plugins info gemini-vision
+devin plugins info devin-vision
 devin mcp list
 ```
 

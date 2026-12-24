@@ -1,6 +1,6 @@
-# Gemini Vision plugin
+# Devin Vision plugin
 
-This plugin provides the `analyze_image` MCP tool (server `gemini-vision`), which sends an image to a Gemini vision model and returns a detailed text analysis. Use it whenever you need to see an image but cannot view images yourself — including when the user pastes or attaches an image, gives you an image file path, or asks you to describe, read, or analyze visual content.
+This plugin provides the `analyze_image` MCP tool (server `devin-vision`), which sends an image to a Gemini vision model and returns a detailed text analysis. Use it whenever you need to see an image but cannot view images yourself — including when the user pastes or attaches an image, gives you an image file path, or asks you to describe, read, or analyze visual content.
 
 Rules:
 
